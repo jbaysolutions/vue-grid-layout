@@ -841,7 +841,7 @@
             tryMakeDraggable: function(){
                 const self = this;
                 if (this.interactObj === null || this.interactObj === undefined) {
-                    this.interactObj = interact(this.$refs.item);
+                    this.interactObj = interact(this.$refs.item, { context: this.$el.ownerDocument });
                     if (!this.useStyleCursor) {
                         this.interactObj.styleCursor(false);
                     }
@@ -869,7 +869,7 @@
             tryMakeResizable: function(){
                 const self = this;
                 if (this.interactObj === null || this.interactObj === undefined) {
-                    this.interactObj = interact(this.$refs.item);
+                    this.interactObj = interact(this.$refs.item, { context: this.$el.ownerDocument });
                     if (!this.useStyleCursor) {
                         this.interactObj.styleCursor(false);
                     }
