@@ -289,6 +289,8 @@
 
             self.setTransformScaleHandler = function (transformScale) {
                 self.transformScale = transformScale
+                // Resize limits are scaled by transformScale.
+                self.tryMakeResizable();
             };
 
             self.setRowHeightHandler = function (rowHeight) {
@@ -370,8 +372,9 @@
             this.createStyle();
         },
         watch: {
+            // null means "inherit from the layout", same as on mount.
             isDraggable: function () {
-                this.draggable = this.isDraggable;
+                this.draggable = this.isDraggable === null ? this.layout.isDraggable : this.isDraggable;
             },
             static: function () {
                 this.tryMakeDraggable();
@@ -381,15 +384,16 @@
                 this.tryMakeDraggable();
             },
             isResizable: function () {
-                this.resizable = this.isResizable;
+                this.resizable = this.isResizable === null ? this.layout.isResizable : this.isResizable;
             },
             isBounded: function () {
-                this.bounded = this.isBounded;
+                this.bounded = this.isBounded === null ? this.layout.isBounded : this.isBounded;
             },
             resizable: function () {
                 this.tryMakeResizable();
             },
             rowHeight: function () {
+                this.tryMakeResizable();
                 this.createStyle();
                 this.emitContainerResized();
             },
@@ -438,11 +442,13 @@
             maxW: function () {
                 this.tryMakeResizable();
             },
-            "$parent.margin": function (margin) {
+            // Watch the injected layout, not $parent: items may sit inside wrapper components.
+            "layout.margin": function (margin) {
                 if (!margin || (margin[0] == this.margin[0] && margin[1] == this.margin[1])) {
                     return;
                 }
                 this.margin = margin.map(m => Number(m));
+                this.tryMakeResizable();
                 this.createStyle();
                 this.emitContainerResized();
             },
@@ -904,9 +910,14 @@
                     };
 
                     if (this.preserveAspectRatio) {
+                        // A `modifiers` list makes interact.js ignore the legacy `restrictSize` option, so the size
+                        // limits go inside aspectRatio: the resize then stops at the first limit, keeping the ratio.
                         opts.modifiers = [
                             interact.modifiers.aspectRatio({
-                                ratio: 'preserve'
+                                ratio: 'preserve',
+                                modifiers: opts.restrictSize
+                                    ? [interact.modifiers.restrictSize({ ...opts.restrictSize })]
+                                    : []
                             }),
                         ]
                     }
@@ -927,10 +938,14 @@
             },
             autoSize: function() {
                 // ok here we want to calculate if a resize is needed
+                // Measure the first element in the slot; skip text nodes. Nothing to measure: leave the size alone.
+                const content = (this.$slots.default || []).find(vnode => vnode.elm && vnode.elm.nodeType === 1);
+                if (!content) return;
+
                 this.previousW = this.innerW;
                 this.previousH = this.innerH;
 
-                let newSize=this.$slots.default[0].elm.getBoundingClientRect();
+                let newSize=content.elm.getBoundingClientRect();
                 let pos = this.calcWH(newSize.height, newSize.width, true);
                 if (pos.w < this.minW) {
                     pos.w = this.minW;

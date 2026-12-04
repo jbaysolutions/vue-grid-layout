@@ -162,6 +162,8 @@
             self.$emit('layout-created', self.layout);
         },
         beforeDestroy: function(){
+            // Stops the deferred setup in mounted() from attaching listeners after destroy.
+            this.isBeingDestroyed = true;
             //Remove listeners
             this.eventBus.$off('resizeEvent', this.resizeEventHandler);
             this.eventBus.$off('dragEvent', this.dragEventHandler);
@@ -177,11 +179,13 @@
         mounted: function() {
             this.$emit('layout-mounted', this.layout);
             this.$nextTick(function () {
+                if (this.isBeingDestroyed) return;
                 validateLayout(this.layout);
 
                 this.originalLayout = this.layout;
                 const self = this;
                 this.$nextTick(function() {
+                    if (self.isBeingDestroyed) return;
                     self.initResponsiveFeatures();
 
                     self.onWindowResize();
@@ -196,6 +200,7 @@
 
                     self.updateHeight();
                     self.$nextTick(function () {
+                        if (self.isBeingDestroyed) return;
                         this.erd = elementResizeDetectorMaker({
                             strategy: "scroll", //<- For ultra performance.
                             // See https://github.com/wnr/element-resize-detector/issues/110 about callOnAdd.
@@ -280,22 +285,13 @@
         methods: {
             layoutUpdate() {
                 if (this.layout !== undefined && this.originalLayout !== null) {
-                    if (this.layout.length !== this.originalLayout.length) {
-                        // console.log("### LAYOUT UPDATE!", this.layout.length, this.originalLayout.length);
-
-                        let diff = this.findDifference(this.layout, this.originalLayout);
-                        if (diff.length > 0){
-                            // console.log(diff);
-                            if (this.layout.length > this.originalLayout.length) {
-                                this.originalLayout = this.originalLayout.concat(diff);
-                            } else {
-                                this.originalLayout = this.originalLayout.filter(obj => {
-                                    return !diff.some(obj2 => {
-                                        return obj.i === obj2.i;
-                                    });
-                                });
-                            }
-                        }
+                    // Compare item ids, not lengths: a same-length swap still changes the set of items.
+                    if (this.findDifference(this.layout, this.originalLayout).length > 0) {
+                        const hasId = (list, i) => list.some(item => item.i === i);
+                        // Keep surviving items as originally given, drop removed ones, append new ones.
+                        this.originalLayout = this.originalLayout
+                            .filter(item => hasId(this.layout, item.i))
+                            .concat(this.layout.filter(item => !hasId(this.originalLayout, item.i)));
 
                         this.lastLayoutLength = this.layout.length;
                         this.initResponsiveFeatures();
@@ -386,30 +382,40 @@
                     l = {h:0, w:0}
                 }
 
-                let hasCollisions;
                 if (this.preventCollision) {
-                    const collisions = getAllCollisions(this.layout, { ...l, w, h }).filter(
+                    const collidesAt = (cw, ch) => getAllCollisions(this.layout, { ...l, w: cw, h: ch }).filter(
                         layoutItem => layoutItem.i !== l.i
                     );
-                    hasCollisions = collisions.length > 0;
+                    const collisions = collidesAt(w, h);
 
-                    // If we're colliding, we need adjust the placeholder.
-                    if (hasCollisions) {
-                        // adjust w && h to maximum allowed space
+                    if (collisions.length === 0) {
+                        l.w = w;
+                        l.h = h;
+                    } else {
+                        // Largest size that fits: blockers to the right limit the width, blockers below limit the height.
                         let leastX = Infinity,
-                        leastY = Infinity;
+                            leastY = Infinity;
                         collisions.forEach(layoutItem => {
-                        if (layoutItem.x > l.x) leastX = Math.min(leastX, layoutItem.x);
-                        if (layoutItem.y > l.y) leastY = Math.min(leastY, layoutItem.y);
+                            if (layoutItem.x > l.x) leastX = Math.min(leastX, layoutItem.x);
+                            if (layoutItem.y > l.y) leastY = Math.min(leastY, layoutItem.y);
                         });
+                        const clampedW = Number.isFinite(leastX) ? leastX - l.x : w;
+                        const clampedH = Number.isFinite(leastY) ? leastY - l.y : h;
 
-                        if (Number.isFinite(leastX)) l.w = leastX - l.x;
-                        if (Number.isFinite(leastY)) l.h = leastY - l.y;
+                        // Clamp one axis when that's enough (keeping width first), else both; take the largest fit.
+                        let best = null;
+                        [[w, clampedH], [clampedW, h], [clampedW, clampedH]].forEach(([cw, ch]) => {
+                            if (collidesAt(cw, ch).length === 0 && (!best || cw * ch > best.w * best.h)) {
+                                best = { w: cw, h: ch };
+                            }
+                        });
+                        // No fit (only possible if the layout already overlapped): keep the current size.
+                        if (best) {
+                            l.w = best.w;
+                            l.h = best.h;
+                        }
                     }
-                }
-
-                if (!hasCollisions) {
-                    // Set new width and height.
+                } else {
                     l.w = w;
                     l.h = h;
                 }

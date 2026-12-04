@@ -21,7 +21,7 @@ export function getDocumentDir(){
 
 export function setDocumentDir(dir: "ltr" | "rtl" | "auto"){
 // export function setDocumentDir(dir){
-    if(!hasDocument){
+    if(!hasDocument()){
         currentDir = dir;
         return;
     }
@@ -31,7 +31,7 @@ export function setDocumentDir(dir: "ltr" | "rtl" | "auto"){
 }
 
 export function addWindowEventListener(event:string, callback: () => mixed){
-    if(!hasWindow){
+    if(!hasWindow()){
 
         callback();
         return;
@@ -40,7 +40,7 @@ export function addWindowEventListener(event:string, callback: () => mixed){
 }
 
 export function removeWindowEventListener(event:string, callback: () => mixed){
-    if(!hasWindow){
+    if(!hasWindow()){
         return;
     }
     window.removeEventListener(event, callback);

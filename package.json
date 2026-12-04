@@ -1,6 +1,6 @@
 {
   "name": "vue-grid-layout",
-  "version": "2.4.0",
+  "version": "2.4.1",
   "description": "A draggable and resizable grid layout, as a Vue component.",
   "keywords": [
     "grid",
@@ -21,9 +21,10 @@
   "main": "dist/vue-grid-layout.common.js",
   "unpkg": "dist/vue-grid-layout.umd.min.js",
   "scripts": {
-    "serve": "vue-cli-service serve",
-    "build": "rimraf dist && vue-cli-service build",
-    "build-lib": "rimraf dist && vue-cli-service build --target lib ./src/components/index.js",
+    "serve": "cross-env NODE_OPTIONS=--openssl-legacy-provider vue-cli-service serve",
+    "build": "rimraf dist && cross-env NODE_OPTIONS=--openssl-legacy-provider vue-cli-service build",
+    "build-lib": "rimraf dist && cross-env NODE_OPTIONS=--openssl-legacy-provider vue-cli-service build --target lib ./src/components/index.js",
+    "build-lib:local": "cross-env NODE_OPTIONS=--openssl-legacy-provider vue-cli-service build --target lib --dest website/local-lib ./src/components/index.js",
     "lint": "vue-cli-service lint",
     "test:unit": "vue-cli-service test:unit",
     "test:cover": "vue-cli-service test:unit --coverage"
@@ -32,9 +33,9 @@
     "@interactjs/actions": "1.10.2",
     "@interactjs/auto-scroll": "1.10.2",
     "@interactjs/auto-start": "1.10.2",
+    "@interactjs/dev-tools": "1.10.2",
     "@interactjs/interactjs": "1.10.2",
     "@interactjs/modifiers": "1.10.2",
-    "@interactjs/dev-tools": "1.10.2",
     "element-resize-detector": "^1.2.1"
   },
   "devDependencies": {
@@ -48,10 +49,14 @@
     "babel-core": "7.0.0-bridge.0",
     "babel-jest": "^26.6.3",
     "babel-plugin-transform-flow-comments": "^6.7.0",
+    "cross-env": "7.0.3",
     "rimraf": "^2.6.2",
     "vue": "^2.7.8",
     "vue-jest": "^3.0.7",
     "vue-template-compiler": "^2.7.8",
     "webpack-bundle-analyzer": "^3.9.0"
+  },
+  "resolutions": {
+    "deasync": "^0.1.32"
   }
 }

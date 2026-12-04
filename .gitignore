@@ -2,6 +2,12 @@
 node_modules
 #/dist
 dist/demo.html
+# Local library build for testing the docs site (yarn build-lib:local)
+website/local-lib/
+# Docs site build output (vuepress build, deployed to gh-pages by CI)
+website/public/
+# Coverage report (yarn test:cover)
+test/unit/coverage/
 
 # local env files
 .env.local

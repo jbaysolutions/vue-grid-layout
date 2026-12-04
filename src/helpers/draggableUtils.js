@@ -7,7 +7,9 @@ export function getControlPosition(e) {
 // Get from offsetParent
 export function offsetXYFromParentOf(evt) {
     const offsetParent = evt.target.offsetParent || document.body;
-    const offsetParentRect = evt.offsetParent === document.body ? {left: 0, top: 0} : offsetParent.getBoundingClientRect();
+    // Always use the parent's rect: for document.body it tracks page scroll (rect.top = margin - scrollY),
+    // which keeps drag deltas correct while the page auto-scrolls.
+    const offsetParentRect = offsetParent.getBoundingClientRect();
 
     const x = evt.clientX + offsetParent.scrollLeft - offsetParentRect.left;
     const y = evt.clientY + offsetParent.scrollTop - offsetParentRect.top;

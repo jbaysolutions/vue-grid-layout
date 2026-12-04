@@ -3,6 +3,19 @@ sidebar: auto
 ---
 # Changelog
 
+## 2.4.1 (Dec 4, 2026)
+
+* Fix: changing GridLayout `margin` at runtime was ignored by items placed inside a wrapper component
+* Fix: resize min/max limits were not updated when `rowHeight`, `margin` or `transformScale` changed at runtime
+* Fix: with `preventCollision`, resizing an item clamped the wrong axis; it now keeps the largest size that fits
+* Fix: `preserveAspectRatio` ignored `minW`/`maxW`/`minH`/`maxH` while resizing; the item now stops at the limit and keeps its ratio
+* Fix: in responsive mode, replacing the layout with one of the same length (or adding and removing items in one change) brought old items back on the next breakpoint change
+* Fix: the window resize listener and element resize detector were attached after the grid was destroyed, when it was removed right after mounting
+* Fix: GridItem `isDraggable`, `isResizable` and `isBounded` set back to `null` now inherit the GridLayout value again
+* Fix: `autoSize()` crashed on an item without element content
+* Fix: SSR guards in the DOM helpers never took effect
+* Added unit tests for the fixes above
+
 ## 2.4.0 (Aug 3, 2022)
 
 * GridLayout transformScale prop, to allow proper dragging and resizing when scaled (#430) (thanks [adt-hgkim](https://github.com/adt-hgkim))

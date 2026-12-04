@@ -1,4 +1,4 @@
-/*! vue-grid-layout - 2.4.0 | (c) 2015, 2022  Gustavo Santos (JBay Solutions) <gustavo.santos@jbaysolutions.com> (http://www.jbaysolutions.com) | https://github.com/jbaysolutions/vue-grid-layout */
+/*! vue-grid-layout - 2.4.1 | (c) 2015, 2026  Gustavo Santos (JBay Solutions) <gustavo.santos@jbaysolutions.com> (http://www.jbaysolutions.com) | https://github.com/jbaysolutions/vue-grid-layout */
 (function webpackUniversalModuleDefinition(root, factory) {
 	if(typeof exports === 'object' && typeof module === 'object')
 		module.exports = factory(require("vue"));
@@ -214,6 +214,57 @@ module.exports = function (S, index, unicode) {
 
 /***/ }),
 
+/***/ "0a49":
+/***/ (function(module, exports, __webpack_require__) {
+
+// 0 -> Array#forEach
+// 1 -> Array#map
+// 2 -> Array#filter
+// 3 -> Array#some
+// 4 -> Array#every
+// 5 -> Array#find
+// 6 -> Array#findIndex
+var ctx = __webpack_require__("9b43");
+var IObject = __webpack_require__("626a");
+var toObject = __webpack_require__("4bf8");
+var toLength = __webpack_require__("9def");
+var asc = __webpack_require__("cd1c");
+module.exports = function (TYPE, $create) {
+  var IS_MAP = TYPE == 1;
+  var IS_FILTER = TYPE == 2;
+  var IS_SOME = TYPE == 3;
+  var IS_EVERY = TYPE == 4;
+  var IS_FIND_INDEX = TYPE == 6;
+  var NO_HOLES = TYPE == 5 || IS_FIND_INDEX;
+  var create = $create || asc;
+  return function ($this, callbackfn, that) {
+    var O = toObject($this);
+    var self = IObject(O);
+    var f = ctx(callbackfn, that, 3);
+    var length = toLength(self.length);
+    var index = 0;
+    var result = IS_MAP ? create($this, length) : IS_FILTER ? create($this, 0) : undefined;
+    var val, res;
+    for (;length > index; index++) if (NO_HOLES || index in self) {
+      val = self[index];
+      res = f(val, index, O);
+      if (TYPE) {
+        if (IS_MAP) result[index] = res;   // map
+        else if (res) switch (TYPE) {
+          case 3: return true;             // some
+          case 5: return val;              // find
+          case 6: return index;            // findIndex
+          case 2: result.push(val);        // filter
+        } else if (IS_EVERY) return false; // every
+      }
+    }
+    return IS_FIND_INDEX ? -1 : IS_SOME || IS_EVERY ? IS_EVERY : result;
+  };
+};
+
+
+/***/ }),
+
 /***/ "0bfb":
 /***/ (function(module, exports, __webpack_require__) {
 
@@ -261,6 +312,18 @@ if(content.locals) module.exports = content.locals;
 // add the styles to the DOM
 var add = __webpack_require__("499e").default
 var update = add("c1ec597e", content, true, {"sourceMap":false,"shadowMode":false});
+
+/***/ }),
+
+/***/ "1169":
+/***/ (function(module, exports, __webpack_require__) {
+
+// 7.2.2 IsArray(argument)
+var cof = __webpack_require__("2d95");
+module.exports = Array.isArray || function isArray(arg) {
+  return cof(arg) == 'Array';
+};
+
 
 /***/ }),
 
@@ -641,7 +704,7 @@ function setDocumentDir(dir
 /*: "ltr" | "rtl" | "auto"*/
 ) {
   // export function setDocumentDir(dir){
-  if (!hasDocument) {
+  if (!hasDocument()) {
     currentDir = dir;
     return;
   }
@@ -654,7 +717,7 @@ function addWindowEventListener(event
 , callback
 /*: () => mixed*/
 ) {
-  if (!hasWindow) {
+  if (!hasWindow()) {
     callback();
     return;
   }
@@ -666,7 +729,7 @@ function removeWindowEventListener(event
 , callback
 /*: () => mixed*/
 ) {
-  if (!hasWindow) {
+  if (!hasWindow()) {
     return;
   }
 
@@ -1267,12 +1330,12 @@ module.exports = __webpack_require__("9e1e") ? function (object, key, value) {
 
 "use strict";
 
-// CONCATENATED MODULE: ./node_modules/cache-loader/dist/cjs.js?{"cacheDirectory":"node_modules/.cache/vue-loader","cacheIdentifier":"1705dc22-vue-loader-template"}!./node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/cache-loader/dist/cjs.js??ref--0-0!./node_modules/vue-loader/lib??vue-loader-options!./src/components/GridLayout.vue?vue&type=template&id=361da5e4&
+// CONCATENATED MODULE: ./node_modules/cache-loader/dist/cjs.js?{"cacheDirectory":"node_modules/.cache/vue-loader","cacheIdentifier":"39942edd-vue-loader-template"}!./node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/cache-loader/dist/cjs.js??ref--0-0!./node_modules/vue-loader/lib??vue-loader-options!./src/components/GridLayout.vue?vue&type=template&id=1ea731bd&
 var render = function () {var _vm=this;var _h=_vm.$createElement;var _c=_vm._self._c||_h;return _c('div',{ref:"item",staticClass:"vue-grid-layout",style:(_vm.mergedStyle)},[_vm._t("default"),_c('grid-item',{directives:[{name:"show",rawName:"v-show",value:(_vm.isDragging),expression:"isDragging"}],staticClass:"vue-grid-placeholder",attrs:{"x":_vm.placeholder.x,"y":_vm.placeholder.y,"w":_vm.placeholder.w,"h":_vm.placeholder.h,"i":_vm.placeholder.i}})],2)}
 var staticRenderFns = []
 
 
-// CONCATENATED MODULE: ./src/components/GridLayout.vue?vue&type=template&id=361da5e4&
+// CONCATENATED MODULE: ./src/components/GridLayout.vue?vue&type=template&id=1ea731bd&
 
 // EXTERNAL MODULE: ./node_modules/core-js/modules/es7.object.get-own-property-descriptors.js
 var es7_object_get_own_property_descriptors = __webpack_require__("8e6e");
@@ -1286,6 +1349,69 @@ var es6_object_keys = __webpack_require__("456d");
 // EXTERNAL MODULE: ./node_modules/core-js/modules/es6.object.assign.js
 var es6_object_assign = __webpack_require__("f751");
 
+// CONCATENATED MODULE: ./node_modules/@babel/runtime/helpers/esm/arrayWithHoles.js
+function _arrayWithHoles(arr) {
+  if (Array.isArray(arr)) return arr;
+}
+// CONCATENATED MODULE: ./node_modules/@babel/runtime/helpers/esm/iterableToArrayLimit.js
+function _iterableToArrayLimit(arr, i) {
+  if (typeof Symbol === "undefined" || !(Symbol.iterator in Object(arr))) return;
+  var _arr = [];
+  var _n = true;
+  var _d = false;
+  var _e = undefined;
+
+  try {
+    for (var _i = arr[Symbol.iterator](), _s; !(_n = (_s = _i.next()).done); _n = true) {
+      _arr.push(_s.value);
+
+      if (i && _arr.length === i) break;
+    }
+  } catch (err) {
+    _d = true;
+    _e = err;
+  } finally {
+    try {
+      if (!_n && _i["return"] != null) _i["return"]();
+    } finally {
+      if (_d) throw _e;
+    }
+  }
+
+  return _arr;
+}
+// CONCATENATED MODULE: ./node_modules/@babel/runtime/helpers/esm/arrayLikeToArray.js
+function _arrayLikeToArray(arr, len) {
+  if (len == null || len > arr.length) len = arr.length;
+
+  for (var i = 0, arr2 = new Array(len); i < len; i++) {
+    arr2[i] = arr[i];
+  }
+
+  return arr2;
+}
+// CONCATENATED MODULE: ./node_modules/@babel/runtime/helpers/esm/unsupportedIterableToArray.js
+
+function _unsupportedIterableToArray(o, minLen) {
+  if (!o) return;
+  if (typeof o === "string") return _arrayLikeToArray(o, minLen);
+  var n = Object.prototype.toString.call(o).slice(8, -1);
+  if (n === "Object" && o.constructor) n = o.constructor.name;
+  if (n === "Map" || n === "Set") return Array.from(o);
+  if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen);
+}
+// CONCATENATED MODULE: ./node_modules/@babel/runtime/helpers/esm/nonIterableRest.js
+function _nonIterableRest() {
+  throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method.");
+}
+// CONCATENATED MODULE: ./node_modules/@babel/runtime/helpers/esm/slicedToArray.js
+
+
+
+
+function _slicedToArray(arr, i) {
+  return _arrayWithHoles(arr) || _iterableToArrayLimit(arr, i) || _unsupportedIterableToArray(arr, i) || _nonIterableRest();
+}
 // EXTERNAL MODULE: ./node_modules/core-js/modules/es6.number.is-finite.js
 var es6_number_is_finite = __webpack_require__("fca0");
 
@@ -1315,6 +1441,7 @@ var GridItem = __webpack_require__("bc21");
 var DOM = __webpack_require__("1ca7");
 
 // CONCATENATED MODULE: ./node_modules/cache-loader/dist/cjs.js??ref--12-0!./node_modules/thread-loader/dist/cjs.js!./node_modules/babel-loader/lib!./node_modules/cache-loader/dist/cjs.js??ref--0-0!./node_modules/vue-loader/lib??vue-loader-options!./src/components/GridLayout.vue?vue&type=script&lang=js&
+
 
 
 
@@ -1508,7 +1635,9 @@ var elementResizeDetectorMaker = __webpack_require__("eec4");
     self.$emit('layout-created', self.layout);
   },
   beforeDestroy: function beforeDestroy() {
-    //Remove listeners
+    // Stops the deferred setup in mounted() from attaching listeners after destroy.
+    this.isBeingDestroyed = true; //Remove listeners
+
     this.eventBus.$off('resizeEvent', this.resizeEventHandler);
     this.eventBus.$off('dragEvent', this.dragEventHandler);
     this.eventBus.$destroy();
@@ -1524,10 +1653,12 @@ var elementResizeDetectorMaker = __webpack_require__("eec4");
   mounted: function mounted() {
     this.$emit('layout-mounted', this.layout);
     this.$nextTick(function () {
+      if (this.isBeingDestroyed) return;
       Object(utils["l" /* validateLayout */])(this.layout);
       this.originalLayout = this.layout;
       var self = this;
       this.$nextTick(function () {
+        if (self.isBeingDestroyed) return;
         self.initResponsiveFeatures();
         self.onWindowResize(); //self.width = self.$el.offsetWidth;
 
@@ -1536,6 +1667,7 @@ var elementResizeDetectorMaker = __webpack_require__("eec4");
         self.$emit('layout-updated', self.layout);
         self.updateHeight();
         self.$nextTick(function () {
+          if (self.isBeingDestroyed) return;
           this.erd = elementResizeDetectorMaker({
             strategy: "scroll",
             //<- For ultra performance.
@@ -1623,24 +1755,23 @@ var elementResizeDetectorMaker = __webpack_require__("eec4");
   },
   methods: {
     layoutUpdate: function layoutUpdate() {
+      var _this2 = this;
+
       if (this.layout !== undefined && this.originalLayout !== null) {
-        if (this.layout.length !== this.originalLayout.length) {
-          // console.log("### LAYOUT UPDATE!", this.layout.length, this.originalLayout.length);
-          var diff = this.findDifference(this.layout, this.originalLayout);
+        // Compare item ids, not lengths: a same-length swap still changes the set of items.
+        if (this.findDifference(this.layout, this.originalLayout).length > 0) {
+          var hasId = function hasId(list, i) {
+            return list.some(function (item) {
+              return item.i === i;
+            });
+          }; // Keep surviving items as originally given, drop removed ones, append new ones.
 
-          if (diff.length > 0) {
-            // console.log(diff);
-            if (this.layout.length > this.originalLayout.length) {
-              this.originalLayout = this.originalLayout.concat(diff);
-            } else {
-              this.originalLayout = this.originalLayout.filter(function (obj) {
-                return !diff.some(function (obj2) {
-                  return obj.i === obj2.i;
-                });
-              });
-            }
-          }
 
+          this.originalLayout = this.originalLayout.filter(function (item) {
+            return hasId(_this2.layout, item.i);
+          }).concat(this.layout.filter(function (item) {
+            return !hasId(_this2.originalLayout, item.i);
+          }));
           this.lastLayoutLength = this.layout.length;
           this.initResponsiveFeatures();
         }
@@ -1733,6 +1864,8 @@ var elementResizeDetectorMaker = __webpack_require__("eec4");
       }
     },
     resizeEvent: function resizeEvent(eventName, id, x, y, h, w) {
+      var _this3 = this;
+
       var l = Object(utils["f" /* getLayoutItem */])(this.layout, id); //GetLayoutItem sometimes return null object
 
       if (l === undefined || l === null) {
@@ -1742,32 +1875,52 @@ var elementResizeDetectorMaker = __webpack_require__("eec4");
         };
       }
 
-      var hasCollisions;
-
       if (this.preventCollision) {
-        var collisions = Object(utils["e" /* getAllCollisions */])(this.layout, _objectSpread(_objectSpread({}, l), {}, {
-          w: w,
-          h: h
-        })).filter(function (layoutItem) {
-          return layoutItem.i !== l.i;
-        });
-        hasCollisions = collisions.length > 0; // If we're colliding, we need adjust the placeholder.
+        var collidesAt = function collidesAt(cw, ch) {
+          return Object(utils["e" /* getAllCollisions */])(_this3.layout, _objectSpread(_objectSpread({}, l), {}, {
+            w: cw,
+            h: ch
+          })).filter(function (layoutItem) {
+            return layoutItem.i !== l.i;
+          });
+        };
 
-        if (hasCollisions) {
-          // adjust w && h to maximum allowed space
+        var collisions = collidesAt(w, h);
+
+        if (collisions.length === 0) {
+          l.w = w;
+          l.h = h;
+        } else {
+          // Largest size that fits: blockers to the right limit the width, blockers below limit the height.
           var leastX = Infinity,
               leastY = Infinity;
           collisions.forEach(function (layoutItem) {
             if (layoutItem.x > l.x) leastX = Math.min(leastX, layoutItem.x);
             if (layoutItem.y > l.y) leastY = Math.min(leastY, layoutItem.y);
           });
-          if (Number.isFinite(leastX)) l.w = leastX - l.x;
-          if (Number.isFinite(leastY)) l.h = leastY - l.y;
-        }
-      }
+          var clampedW = Number.isFinite(leastX) ? leastX - l.x : w;
+          var clampedH = Number.isFinite(leastY) ? leastY - l.y : h; // Clamp one axis when that's enough (keeping width first), else both; take the largest fit.
 
-      if (!hasCollisions) {
-        // Set new width and height.
+          var best = null;
+          [[w, clampedH], [clampedW, h], [clampedW, clampedH]].forEach(function (_ref2) {
+            var _ref3 = _slicedToArray(_ref2, 2),
+                cw = _ref3[0],
+                ch = _ref3[1];
+
+            if (collidesAt(cw, ch).length === 0 && (!best || cw * ch > best.w * best.h)) {
+              best = {
+                w: cw,
+                h: ch
+              };
+            }
+          }); // No fit (only possible if the layout already overlapped): keep the current size.
+
+          if (best) {
+            l.w = best.w;
+            l.h = best.h;
+          }
+        }
+      } else {
         l.w = w;
         l.h = h;
       }
@@ -2860,6 +3013,28 @@ module.exports = !$assign || __webpack_require__("79e5")(function () {
     }
   } return T;
 } : $assign;
+
+
+/***/ }),
+
+/***/ "7514":
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+// 22.1.3.8 Array.prototype.find(predicate, thisArg = undefined)
+var $export = __webpack_require__("5ca1");
+var $find = __webpack_require__("0a49")(5);
+var KEY = 'find';
+var forced = true;
+// Shouldn't skip holes
+if (KEY in []) Array(1)[KEY](function () { forced = false; });
+$export($export.P + $export.F * forced, 'Array', {
+  find: function find(callbackfn /* , that = undefined */) {
+    return $find(this, callbackfn, arguments.length > 1 ? arguments[1] : undefined);
+  }
+});
+__webpack_require__("9c6c")(KEY);
 
 
 /***/ }),
@@ -4122,12 +4297,12 @@ function findItemInArray(array, property, value) {
   return false;
 }
 function findAndRemove(array, property, value) {
-  array.forEach(function (result, index) {
-    if (result[property] === value) {
-      //Remove from array
+  // Walk backwards so splicing doesn't shift items we haven't checked yet.
+  for (var index = array.length - 1; index >= 0; index--) {
+    if (array[index][property] === value) {
       array.splice(index, 1);
     }
-  });
+  }
 }
 
 /***/ }),
@@ -4503,12 +4678,12 @@ __webpack_require__.d(all_namespaceObject, "edgeTarget", function() { return edg
 __webpack_require__.d(all_namespaceObject, "elements", function() { return snappers_elements; });
 __webpack_require__.d(all_namespaceObject, "grid", function() { return grid; });
 
-// CONCATENATED MODULE: ./node_modules/cache-loader/dist/cjs.js?{"cacheDirectory":"node_modules/.cache/vue-loader","cacheIdentifier":"1705dc22-vue-loader-template"}!./node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/cache-loader/dist/cjs.js??ref--0-0!./node_modules/vue-loader/lib??vue-loader-options!./src/components/GridItem.vue?vue&type=template&id=e7489122&
+// CONCATENATED MODULE: ./node_modules/cache-loader/dist/cjs.js?{"cacheDirectory":"node_modules/.cache/vue-loader","cacheIdentifier":"39942edd-vue-loader-template"}!./node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/cache-loader/dist/cjs.js??ref--0-0!./node_modules/vue-loader/lib??vue-loader-options!./src/components/GridItem.vue?vue&type=template&id=606d3d5c&
 var render = function () {var _vm=this;var _h=_vm.$createElement;var _c=_vm._self._c||_h;return _c('div',{ref:"item",staticClass:"vue-grid-item",class:_vm.classObj,style:(_vm.style)},[_vm._t("default"),(_vm.resizableAndNotStatic)?_c('span',{ref:"handle",class:_vm.resizableHandleClass}):_vm._e()],2)}
 var staticRenderFns = []
 
 
-// CONCATENATED MODULE: ./src/components/GridItem.vue?vue&type=template&id=e7489122&
+// CONCATENATED MODULE: ./src/components/GridItem.vue?vue&type=template&id=606d3d5c&
 
 // EXTERNAL MODULE: ./node_modules/core-js/modules/es7.object.get-own-property-descriptors.js
 var es7_object_get_own_property_descriptors = __webpack_require__("8e6e");
@@ -4521,6 +4696,9 @@ var es6_array_iterator = __webpack_require__("cadf");
 
 // EXTERNAL MODULE: ./node_modules/core-js/modules/es6.object.keys.js
 var es6_object_keys = __webpack_require__("456d");
+
+// EXTERNAL MODULE: ./node_modules/core-js/modules/es6.array.find.js
+var es6_array_find = __webpack_require__("7514");
 
 // EXTERNAL MODULE: ./node_modules/core-js/modules/es6.regexp.replace.js
 var es6_regexp_replace = __webpack_require__("a481");
@@ -4547,11 +4725,10 @@ function getControlPosition(e) {
 } // Get from offsetParent
 
 function offsetXYFromParentOf(evt) {
-  var offsetParent = evt.target.offsetParent || document.body;
-  var offsetParentRect = evt.offsetParent === document.body ? {
-    left: 0,
-    top: 0
-  } : offsetParent.getBoundingClientRect();
+  var offsetParent = evt.target.offsetParent || document.body; // Always use the parent's rect: for document.body it tracks page scroll (rect.top = margin - scrollY),
+  // which keeps drag deltas correct while the page auto-scrolls.
+
+  var offsetParentRect = offsetParent.getBoundingClientRect();
   var x = evt.clientX + offsetParent.scrollLeft - offsetParentRect.left;
   var y = evt.clientY + offsetParent.scrollTop - offsetParentRect.top;
   /*const x = Math.round(evt.clientX + offsetParent.scrollLeft - offsetParentRect.left);
@@ -11435,6 +11612,7 @@ _interactjs_interact.use(dev_tools_plugin);
 
 
 
+
 function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); if (enumerableOnly) symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; }); keys.push.apply(keys, symbols); } return keys; }
 
 function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i] != null ? arguments[i] : {}; if (i % 2) { ownKeys(Object(source), true).forEach(function (key) { Object(defineProperty["a" /* default */])(target, key, source[key]); }); } else if (Object.getOwnPropertyDescriptors) { Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)); } else { ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } } return target; }
@@ -11729,7 +11907,9 @@ function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { va
     };
 
     self.setTransformScaleHandler = function (transformScale) {
-      self.transformScale = transformScale;
+      self.transformScale = transformScale; // Resize limits are scaled by transformScale.
+
+      self.tryMakeResizable();
     };
 
     self.setRowHeightHandler = function (rowHeight) {
@@ -11816,8 +11996,9 @@ function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { va
     this.createStyle();
   },
   watch: {
+    // null means "inherit from the layout", same as on mount.
     isDraggable: function isDraggable() {
-      this.draggable = this.isDraggable;
+      this.draggable = this.isDraggable === null ? this.layout.isDraggable : this.isDraggable;
     },
     static: function _static() {
       this.tryMakeDraggable();
@@ -11827,15 +12008,16 @@ function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { va
       this.tryMakeDraggable();
     },
     isResizable: function isResizable() {
-      this.resizable = this.isResizable;
+      this.resizable = this.isResizable === null ? this.layout.isResizable : this.isResizable;
     },
     isBounded: function isBounded() {
-      this.bounded = this.isBounded;
+      this.bounded = this.isBounded === null ? this.layout.isBounded : this.isBounded;
     },
     resizable: function resizable() {
       this.tryMakeResizable();
     },
     rowHeight: function rowHeight() {
+      this.tryMakeResizable();
       this.createStyle();
       this.emitContainerResized();
     },
@@ -11882,7 +12064,8 @@ function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { va
     maxW: function maxW() {
       this.tryMakeResizable();
     },
-    "$parent.margin": function $parentMargin(margin) {
+    // Watch the injected layout, not $parent: items may sit inside wrapper components.
+    "layout.margin": function layoutMargin(margin) {
       if (!margin || margin[0] == this.margin[0] && margin[1] == this.margin[1]) {
         return;
       }
@@ -11890,6 +12073,7 @@ function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { va
       this.margin = margin.map(function (m) {
         return Number(m);
       });
+      this.tryMakeResizable();
       this.createStyle();
       this.emitContainerResized();
     }
@@ -12401,8 +12585,11 @@ function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { va
         }, this.resizeOption);
 
         if (this.preserveAspectRatio) {
+          // A `modifiers` list makes interact.js ignore the legacy `restrictSize` option, so the size
+          // limits go inside aspectRatio: the resize then stops at the first limit, keeping the ratio.
           opts.modifiers = [_interactjs_interact.modifiers.aspectRatio({
-            ratio: 'preserve'
+            ratio: 'preserve',
+            modifiers: opts.restrictSize ? [_interactjs_interact.modifiers.restrictSize(_objectSpread({}, opts.restrictSize))] : []
           })];
         }
 
@@ -12422,9 +12609,14 @@ function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { va
     },
     autoSize: function autoSize() {
       // ok here we want to calculate if a resize is needed
+      // Measure the first element in the slot; skip text nodes. Nothing to measure: leave the size alone.
+      var content = (this.$slots.default || []).find(function (vnode) {
+        return vnode.elm && vnode.elm.nodeType === 1;
+      });
+      if (!content) return;
       this.previousW = this.innerW;
       this.previousH = this.innerH;
-      var newSize = this.$slots.default[0].elm.getBoundingClientRect();
+      var newSize = content.elm.getBoundingClientRect();
       var pos = this.calcWH(newSize.height, newSize.width, true);
 
       if (pos.w < this.minW) {
@@ -13544,6 +13736,19 @@ module.exports = function (it) {
 
 /***/ }),
 
+/***/ "cd1c":
+/***/ (function(module, exports, __webpack_require__) {
+
+// 9.4.2.3 ArraySpeciesCreate(originalArray, length)
+var speciesConstructor = __webpack_require__("e853");
+
+module.exports = function (original, length) {
+  return new (speciesConstructor(original))(length);
+};
+
+
+/***/ }),
+
 /***/ "ce10":
 /***/ (function(module, exports, __webpack_require__) {
 
@@ -13647,6 +13852,29 @@ module.exports = (
 /* harmony import */ var _node_modules_vue_style_loader_index_js_ref_6_oneOf_1_0_node_modules_css_loader_index_js_ref_6_oneOf_1_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_oneOf_1_2_node_modules_postcss_loader_src_index_js_ref_6_oneOf_1_3_node_modules_cache_loader_dist_cjs_js_ref_0_0_node_modules_vue_loader_lib_index_js_vue_loader_options_GridLayout_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__("1156");
 /* harmony import */ var _node_modules_vue_style_loader_index_js_ref_6_oneOf_1_0_node_modules_css_loader_index_js_ref_6_oneOf_1_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_oneOf_1_2_node_modules_postcss_loader_src_index_js_ref_6_oneOf_1_3_node_modules_cache_loader_dist_cjs_js_ref_0_0_node_modules_vue_loader_lib_index_js_vue_loader_options_GridLayout_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_vue_style_loader_index_js_ref_6_oneOf_1_0_node_modules_css_loader_index_js_ref_6_oneOf_1_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_oneOf_1_2_node_modules_postcss_loader_src_index_js_ref_6_oneOf_1_3_node_modules_cache_loader_dist_cjs_js_ref_0_0_node_modules_vue_loader_lib_index_js_vue_loader_options_GridLayout_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__);
 /* unused harmony reexport * */
+
+
+/***/ }),
+
+/***/ "e853":
+/***/ (function(module, exports, __webpack_require__) {
+
+var isObject = __webpack_require__("d3f4");
+var isArray = __webpack_require__("1169");
+var SPECIES = __webpack_require__("2b4c")('species');
+
+module.exports = function (original) {
+  var C;
+  if (isArray(original)) {
+    C = original.constructor;
+    // cross-realm fallback
+    if (typeof C == 'function' && (C === Array || isArray(C.prototype))) C = undefined;
+    if (isObject(C)) {
+      C = C[SPECIES];
+      if (C === null) C = undefined;
+    }
+  } return C === undefined ? Array : C;
+};
 
 
 /***/ }),

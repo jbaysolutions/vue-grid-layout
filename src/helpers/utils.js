@@ -598,10 +598,10 @@ export function findItemInArray(array, property, value) {
 }
 
 export function findAndRemove(array, property, value) {
-    array.forEach(function (result, index) {
-        if (result[property] === value) {
-            //Remove from array
+    // Walk backwards so splicing doesn't shift items we haven't checked yet.
+    for (let index = array.length - 1; index >= 0; index--) {
+        if (array[index][property] === value) {
             array.splice(index, 1);
         }
-    });
+    }
 }

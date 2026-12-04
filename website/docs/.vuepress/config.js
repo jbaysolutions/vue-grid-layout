@@ -1,3 +1,13 @@
+const fs = require('fs')
+const path = require('path')
+
+// VGL_LOCAL=1 (yarn dev:local) makes the examples use the library built from this repo's src/
+// (yarn build-lib:local in the repo root) instead of the vue-grid-layout release from npm.
+const localLib = path.resolve(__dirname, '../../local-lib/vue-grid-layout.common.js')
+if (process.env.VGL_LOCAL && !fs.existsSync(localLib)) {
+	throw new Error('VGL_LOCAL is set but ' + localLib + ' is missing: run `yarn build-lib:local` in the repo root first.')
+}
+
 const description = 'A draggable and resizable grid layout, as a Vue component.'
 const title = 'Vue Grid Layout - ️A grid layout system for Vue.js'
 
@@ -170,4 +180,7 @@ module.exports = {
 		}],
 	],
 	dest: 'public',
+	configureWebpack: () => process.env.VGL_LOCAL
+		? { resolve: { alias: { 'vue-grid-layout$': localLib } } }
+		: {},
 }

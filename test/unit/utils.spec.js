@@ -5,6 +5,7 @@ import {
     bottom,
     collides,
     compact,
+    findAndRemove,
     moveElement,
     sortLayoutItemsByRowCol,
     validateLayout
@@ -309,5 +310,30 @@ import {
         { x: 5, y: 1, w: 1, h: 1, i: "4", moved: false },
         { x: 5, y: 3, w: 1, h: 1, i: "5", moved: false, static: true }
       ]);
+    });
+  });
+
+  describe("findAndRemove", () => {
+    it("removes every matching item, including adjacent ones", () => {
+      const array = [
+        { i: "1", group: "a" },
+        { i: "2", group: "b" },
+        { i: "3", group: "b" },
+        { i: "4", group: "a" },
+        { i: "5", group: "b" }
+      ];
+
+      findAndRemove(array, "group", "b");
+
+      expect(array).toEqual([
+        { i: "1", group: "a" },
+        { i: "4", group: "a" }
+      ]);
+    });
+
+    it("leaves the array unchanged when nothing matches", () => {
+      const array = [{ i: "1" }, { i: "2" }];
+      findAndRemove(array, "i", "3");
+      expect(array).toEqual([{ i: "1" }, { i: "2" }]);
     });
   });

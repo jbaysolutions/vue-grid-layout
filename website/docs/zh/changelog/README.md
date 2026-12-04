@@ -3,6 +3,19 @@ sidebar: auto
 ---
 # 更新日志
 
+## 2.4.1（2026年12月04日）
+
+* 已修复：栅格元素放在包装组件内时，运行时修改GridLayout的`margin`不生效
+* 已修复：运行时修改`rowHeight`、`margin`或`transformScale`后，调整大小的最小/最大限制没有更新
+* 已修复：启用`preventCollision`时，调整大小会限制错误的方向；现在保留不发生碰撞的最大尺寸
+* 已修复：`preserveAspectRatio`在调整大小时忽略`minW`/`maxW`/`minH`/`maxH`；现在会在达到限制时停止并保持比例
+* 已修复：响应式模式下，用相同长度的布局替换原布局（或在一次修改中同时添加和删除元素）后，下一次断点变化会恢复旧的元素
+* 已修复：栅格在挂载后立即被移除时，窗口resize监听器和元素尺寸监听器会在销毁后才被添加
+* 已修复：GridItem的`isDraggable`、`isResizable`和`isBounded`重新设置为`null`后，现在会再次继承GridLayout的值
+* 已修复：对没有元素内容的栅格元素调用`autoSize()`会报错
+* 已修复：DOM辅助函数中的SSR保护从未生效
+* 为以上修复添加了单元测试
+
 ## 2.4.0（2022年08月03日）
 
 * TODO

@@ -7,6 +7,7 @@
   "private": false,
   "scripts": {
     "dev": "cross-env NODE_OPTIONS=--openssl-legacy-provider vuepress dev docs",
+    "dev:local": "cross-env VGL_LOCAL=1 NODE_OPTIONS=--openssl-legacy-provider vuepress dev docs",
     "build": "vuepress build docs",
     "serve": "cross-env NODE_OPTIONS=--openssl-legacy-provider vuepress serve docs"
   },
