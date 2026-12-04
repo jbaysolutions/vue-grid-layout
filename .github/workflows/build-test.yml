@@ -13,17 +13,18 @@ jobs:
 
     strategy:
       matrix:
-        node-version: [10.x, 12.x, 14.x, 15.x]
-        # See supported Node.js release schedule at https://nodejs.org/en/about/releases/
+        # The build scripts pass --openssl-legacy-provider (webpack 4), which needs Node 17+.
+        node-version: [18.x, 20.x, 22.x]
 
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v4
     - name: Use Node.js ${{ matrix.node-version }}
-      uses: actions/setup-node@v1
+      uses: actions/setup-node@v4
       with:
         node-version: ${{ matrix.node-version }}
-    - name: Install dependency
-      run: yarn
+        cache: yarn
+    - name: Install dependencies
+      run: yarn install --frozen-lockfile
     - name: Lint check
       run: yarn lint
     - name: Build
