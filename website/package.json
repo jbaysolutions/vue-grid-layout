@@ -17,7 +17,7 @@
     "cross-env": "^7.0.3",
     "@vuepress/plugin-back-to-top": "^1.9.9",
     "@vuepress/plugin-google-analytics": "^1.9.9",
-    "vue-grid-layout": "^2.4.0",
+    "vue-grid-layout": "^2.4.1",
     "vuepress-plugin-seo": "^0.1.4",
     "vuepress-plugin-sitemap": "^2.3.1",
     "vuepress": "^1.9.9",

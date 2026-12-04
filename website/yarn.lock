@@ -8314,10 +8314,10 @@ vm-browserify@^1.0.1:
   resolved "https://registry.yarnpkg.com/vm-browserify/-/vm-browserify-1.1.2.tgz#78641c488b8e6ca91a75f511e7a3b32a86e5dda0"
   integrity sha512-2ham8XPWTONajOR0ohOKOHXkm3+gaBmGut3SRuu75xLd/RRaY6vqgh8NBYYk7+RW3u5AtzPQZG8F10LHkl0lAQ==
 
-vue-grid-layout@^2.4.0:
-  version "2.4.0"
-  resolved "https://registry.yarnpkg.com/vue-grid-layout/-/vue-grid-layout-2.4.0.tgz#8b604e29832666b98b3a186a6ea97b3d1ed52310"
-  integrity sha512-MRQVt1BdWDaPN4gKGEKOVVwiTyucqJhrGEyjiY9Muor+dzFFq4Hm0geSpYJpLvC1GLlTL8KWUwy0suKrHm+mqg==
+vue-grid-layout@^2.4.1:
+  version "2.4.1"
+  resolved "https://registry.yarnpkg.com/vue-grid-layout/-/vue-grid-layout-2.4.1.tgz#10937b27ecdd3f43f46d1efc143d514510eb1f53"
+  integrity sha512-q1FCC3tLSw3XnVDLrFPuRhHcn0MARvp4BudtMj7D2no0HruzCS5Pa3vRGPvP+YLE3ZN2W9vL6nfa/wmZ266wZg==
   dependencies:
     "@interactjs/actions" "1.10.2"
     "@interactjs/auto-scroll" "1.10.2"
