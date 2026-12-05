@@ -473,7 +473,8 @@
                 return (this.draggable || this.resizable) && !this.static;
             },
             isAndroid() {
-                return navigator.userAgent.toLowerCase().indexOf("android") !== -1;
+                return typeof navigator !== "undefined" &&
+                    navigator.userAgent.toLowerCase().indexOf("android") !== -1;
             },
             renderRtl() {
                 return (this.layout.isMirrored) ? !this.rtl : this.rtl;
