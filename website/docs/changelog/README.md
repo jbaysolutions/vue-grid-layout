@@ -3,6 +3,10 @@ sidebar: auto
 ---
 # Changelog
 
+## Unreleased
+
+* Fix: GridItem no longer accesses `navigator.userAgent` in runtimes without a browser `navigator` object
+
 ## 2.4.1 (Dec 4, 2026)
 
 * Fix: changing GridLayout `margin` at runtime was ignored by items placed inside a wrapper component
