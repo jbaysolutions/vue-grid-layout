@@ -432,7 +432,7 @@
                     //this.$broadcast("updateWidth", this.width);
                     this.eventBus.$emit("updateWidth", this.width);
 
-                } else {
+                } else if (eventName) {
                     this.$nextTick(function() {
                         this.isDragging = false;
                     });
