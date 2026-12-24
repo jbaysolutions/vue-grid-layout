@@ -65,6 +65,69 @@ describe('GridItem preserveAspectRatio with size limits', () => {
             })
     })
 
+    it('uses the starting pixel ratio with unequal margins and a scaled grid', () => {
+        wrapper = mountMaxRowsGrid([
+            { i: 'a', x: 0, y: 0, w: 2, h: 1, preserveAspectRatio: true },
+            { i: 'b', x: 0, y: 1, w: 1, h: 1 }
+        ], { margin: [40, 0], transformScale: 2 })
+        const item = userItem(wrapper)
+        // Each column is 55px. The 150x100 item can grow to 300px high,
+        // so its target width is 450px: five columns (435px), not six.
+        function resize(type, x, y) {
+            item.vm.handleResize({ type, target: item.element, clientX: x, clientY: y })
+            return wrapper.vm.$nextTick()
+        }
+        return flush(wrapper.vm)
+            .then(() => resize('resizestart', 300, 200))
+            .then(() => resize('resizemove', 1200, 800))
+            .then(() => resize('resizeend', 1200, 800))
+            .then(() => {
+                expect(wrapper.vm.layout[0]).toMatchObject({ w: 5, h: 3 })
+                expect(item.emitted('resized')).toEqual([['a', 3, 5, 300, 435]])
+            })
+    })
+
+    it('corrects the width when a gradual resize has already reached the last available row', () => {
+        wrapper = mountMaxRowsGrid([
+            { i: 'a', x: 0, y: 0, w: 2, h: 1, preserveAspectRatio: true },
+            { i: 'b', x: 0, y: 1, w: 1, h: 1 }
+        ], { margin: [40, 0], transformScale: 2 })
+        const item = userItem(wrapper)
+        function resize(type, x, y) {
+            item.vm.handleResize({ type, target: item.element, clientX: x, clientY: y })
+            return wrapper.vm.$nextTick()
+        }
+        return flush(wrapper.vm)
+            .then(() => resize('resizestart', 300, 200))
+            // 487.5px by 325px still rounds to three rows, but spans six columns.
+            .then(() => resize('resizemove', 975, 650))
+            .then(() => resize('resizemove', 1200, 800))
+            .then(() => resize('resizeend', 1200, 800))
+            .then(() => {
+                expect(wrapper.vm.layout[0]).toMatchObject({ w: 5, h: 3 })
+                expect(item.emitted('resized')).toEqual([['a', 3, 5, 300, 435]])
+            })
+    })
+
+    it('limits both axes when the pointer passes the row limit', () => {
+        wrapper = mountMaxRowsGrid([
+            { i: 'a', x: 0, y: 0, w: 1, h: 1, preserveAspectRatio: true }
+        ])
+        const item = userItem(wrapper)
+        function resize(type, size) {
+            item.vm.handleResize({ type, target: item.element, clientX: size, clientY: size })
+            return wrapper.vm.$nextTick()
+        }
+        return flush(wrapper.vm)
+            .then(() => resize('resizestart', 100))
+            .then(() => resize('resizemove', 600))
+            .then(() => resize('resizeend', 600))
+            .then(() => {
+                expect(wrapper.vm.layout[0]).toMatchObject({ w: 4, h: 4 })
+                expect(item.emitted('resized')).toEqual([['a', 4, 4, 400, 400]])
+            })
+    })
+
     it('applies the min/max size limits inside the aspect ratio modifier', () => {
         wrapper = mountApp()
         return flush(wrapper.vm).then(() => {

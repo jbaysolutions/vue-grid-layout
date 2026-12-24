@@ -146,27 +146,18 @@
         created () {
             const self = this;
 
-            // Accessible refernces of functions for removing in beforeDestroy
-            self.resizeEventHandler = function(eventType, i, x, y, h, w) {
-                self.resizeEvent(eventType, i, x, y, h, w);
-            };
-
-            self.dragEventHandler = function(eventType, i, x, y, h, w) {
-                self.dragEvent(eventType, i, x, y, h, w);
-            };
-
             self._provided.eventBus = new Vue();
             self.eventBus = self._provided.eventBus;
-            self.eventBus.$on('resizeEvent', self.resizeEventHandler);
-            self.eventBus.$on('dragEvent', self.dragEventHandler);
+            self.eventBus.$on('resizeEvent', self.resizeEvent);
+            self.eventBus.$on('dragEvent', self.dragEvent);
             self.$emit('layout-created', self.layout);
         },
         beforeDestroy: function(){
             // Stops the deferred setup in mounted() from attaching listeners after destroy.
             this.isBeingDestroyed = true;
             //Remove listeners
-            this.eventBus.$off('resizeEvent', this.resizeEventHandler);
-            this.eventBus.$off('dragEvent', this.dragEventHandler);
+            this.eventBus.$off('resizeEvent', this.resizeEvent);
+            this.eventBus.$off('dragEvent', this.dragEvent);
 			this.eventBus.$destroy();
             removeWindowEventListener("resize", this.onWindowResize);
             if (this.erd) {
@@ -322,7 +313,7 @@
                 const containerHeight =  bottom(this.layout) * (this.rowHeight + this.margin[1]) + this.margin[1] + 'px';
                 return containerHeight;
             },
-            dragEvent: function (eventName, id, x, y, h, w) {
+            dragEvent: function (eventName, id, x, y, h, w, onAccepted) {
                 //console.log(eventName + " id=" + id + ", x=" + x + ", y=" + y);
                 let l = getLayoutItem(this.layout, id);
                 //GetLayoutItem sometimes returns null object
@@ -354,28 +345,77 @@
                     });
                 }
 
-                // Move the element to the dragged location.
-                this.layout = moveElement(this.layout, l, x, y, true, this.preventCollision);
-
-                if (this.restoreOnDrag) {
-                    // Do not compact items more than in layout before drag
-                    // Set moved item as static to avoid to compact it
-                    l.static = true;
-                    compact(this.layout, this.verticalCompact, this.positionsBeforeDrag);
-                    l.static = false;
-                } else {
-                    compact(this.layout, this.verticalCompact);
+                // Stay in place when the move would push an item past maxRows.
+                if (!this.fitsMaxRows(id, (layout, item) => this.moveAndCompact(layout, item, x, y))) {
+                    x = l.x;
+                    y = l.y;
                 }
+
+                // Move the element to the dragged location.
+                this.layout = this.moveAndCompact(this.layout, l, x, y);
 
                 // needed because vue can't detect changes on array element properties
                 this.eventBus.$emit("compact");
                 this.updateHeight();
                 if (eventName === 'dragend') {
                     delete this.positionsBeforeDrag;
+                    if (onAccepted) onAccepted(l);
                     this.$emit('layout-updated', this.layout);
                 }
             },
-            resizeEvent: function (eventName, id, x, y, h, w) {
+            moveAndCompact(layout, l, x, y) {
+                layout = moveElement(layout, l, x, y, true, this.preventCollision);
+
+                if (this.restoreOnDrag) {
+                    // Do not compact items more than in layout before drag
+                    // Set moved item as static to avoid to compact it
+                    l.static = true;
+                    compact(layout, this.verticalCompact, this.positionsBeforeDrag);
+                    l.static = false;
+                } else {
+                    compact(layout, this.verticalCompact);
+                }
+                return layout;
+            },
+            // Try a change on a copy of the layout: does every item stay within maxRows?
+            // A layout that is already taller may keep its height, so its items can still be moved.
+            fitsMaxRows(id, change) {
+                if (this.maxRows === Infinity) return true;
+
+                const copy = this.layout.map(l => ({ i: l.i, x: l.x, y: l.y, w: l.w, h: l.h, static: l.static }));
+                const item = getLayoutItem(copy, id);
+                if (!item) return true;
+
+                change(copy, item);
+                return bottom(copy) <= Math.max(this.maxRows, bottom(this.layout));
+            },
+            // Largest height, at the new width or else the current one, that pushes no item past maxRows.
+            limitSizeToMaxRows(l, w, h, widthForHeight) {
+                const fits = (cw, ch) => this.fitsMaxRows(l.i, (layout, item) => {
+                    item.w = cw;
+                    item.h = ch;
+                    compact(layout, this.verticalCompact);
+                });
+                if (fits(w, h)) return { w, h };
+
+                // A locked ratio must follow the pixel dimensions of the starting item.
+                if (widthForHeight) {
+                    // A previous pointer move may have reached this row at a wider, rounded size.
+                    for (let ch = h - 1; ch >= l.h; ch--) {
+                        const cw = widthForHeight(ch);
+                        if (cw <= w && fits(cw, ch)) return { w: cw, h: ch };
+                    }
+                    return { w: l.w, h: l.h };
+                }
+
+                for (const cw of [w, l.w]) {
+                    for (let ch = h; ch >= Math.min(h, l.h); ch--) {
+                        if (fits(cw, ch)) return { w: cw, h: ch };
+                    }
+                }
+                return { w: l.w, h: l.h };
+            },
+            resizeEvent: function (eventName, id, x, y, h, w, onAccepted, widthForHeight) {
                 let l = getLayoutItem(this.layout, id);
                 //GetLayoutItem sometimes return null object
                 if (l === undefined || l === null){
@@ -416,8 +456,9 @@
                         }
                     }
                 } else {
-                    l.w = w;
-                    l.h = h;
+                    const size = this.limitSizeToMaxRows(l, w, h, widthForHeight);
+                    l.w = size.w;
+                    l.h = size.h;
                 }
 
                 if (eventName === "resizestart" || eventName === "resizemove") {
@@ -444,7 +485,10 @@
                 this.eventBus.$emit("compact");
                 this.updateHeight();
 
-                if (eventName === 'resizeend') this.$emit('layout-updated', this.layout);
+                if (eventName === 'resizeend') {
+                    if (onAccepted) onAccepted(getLayoutItem(this.layout, id) || l);
+                    this.$emit('layout-updated', this.layout);
+                }
             },
 
             // finds or generates new layouts for set breakpoints

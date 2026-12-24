@@ -36,6 +36,7 @@ src/
 test/
   unit/utils.spec.js            Jest tests for helpers/utils.js (compact, collisions, moves, findAndRemove)
   unit/GridLayout.spec.js       GridLayout mounted directly: resizeEvent with preventCollision
+  unit/GridLayout.maxRows.spec.js     drag/resize never push other items past maxRows
   unit/GridLayout.responsive.spec.js  originalLayout tracking when the layout is replaced, then responsive turned off
   unit/GridLayout.lifecycle.spec.js   no window/resize-detector listeners attached after a fast destroy
   unit/GridItem.margin.spec.js  Full mount of layout + item (direct and inside a wrapper): margin changes

@@ -48,6 +48,32 @@ describe('GridItem autoSize', () => {
             })
     })
 
+    it('reports the capped pixel height when content is taller than the entire grid', () => {
+        wrapper = mountMaxRowsGrid([{ i: 'a', x: 0, y: 0, w: 1, h: 1 }])
+        const item = userItem(wrapper)
+        return flush(wrapper.vm).then(() => {
+            jest.spyOn(item.vm.$slots.default[0].elm, 'getBoundingClientRect')
+                .mockReturnValue({ width: 100, height: 600 })
+            item.vm.autoSize()
+            expect(item.emitted('resized')).toEqual([['a', 4, 1, 400, 100]])
+        })
+    })
+
+    it('does not report a resize when no extra rows are available', () => {
+        wrapper = mountMaxRowsGrid([
+            { i: 'a', x: 0, y: 0, w: 1, h: 1 },
+            { i: 'b', x: 0, y: 1, w: 1, h: 3 }
+        ])
+        const item = userItem(wrapper)
+        return flush(wrapper.vm).then(() => {
+            jest.spyOn(item.vm.$slots.default[0].elm, 'getBoundingClientRect')
+                .mockReturnValue({ width: 100, height: 400 })
+            item.vm.autoSize()
+            expect(wrapper.vm.layout[0]).toMatchObject({ w: 1, h: 1 })
+            expect(item.emitted('resized')).toBeUndefined()
+        })
+    })
+
     it('does nothing when the item has no content', () => {
         wrapper = mountWithContent(() => [])
         return flush(wrapper.vm).then(() => {

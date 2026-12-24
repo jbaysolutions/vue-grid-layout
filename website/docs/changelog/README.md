@@ -3,6 +3,10 @@ sidebar: auto
 ---
 # Changelog
 
+## Unreleased
+
+* Fix: with `maxRows`, dragging or resizing an item could push other items past the last row (#160)
+
 ## 2.4.1 (Dec 4, 2026)
 
 * Fix: changing GridLayout `margin` at runtime was ignored by items placed inside a wrapper component
