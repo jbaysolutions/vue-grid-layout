@@ -3,6 +3,7 @@
 import { mount } from '@vue/test-utils'
 import GridLayout from '../../src/components/GridLayout.vue'
 import GridItem from '../../src/components/GridItem.vue'
+import { flush, mountMaxRowsGrid, userItem } from './helpers/grid'
 
 // With preserveAspectRatio, GridItem passes interact.js a `modifiers` list, and interact.js 1.10 then ignores the
 // legacy `restrictSize` option. The size limits must travel inside the aspectRatio modifier instead, so the
@@ -25,10 +26,6 @@ function mountApp() {
     return mount(App)
 }
 
-function userItem(wrapper) {
-    return wrapper.findAllComponents(GridItem).filter(w => w.props('i') === 'a').at(0)
-}
-
 function sizeLimits(item) {
     const modifiers = item.vm.interactObj.options.resize.modifiers
     expect(modifiers.map(m => m.name)).toEqual(['aspectRatio'])
@@ -39,18 +36,33 @@ function sizeLimits(item) {
     return restrict.options
 }
 
-// Plain promises: the Babel setup here has no regenerator runtime for async/await.
-function flush(vm) {
-    let p = Promise.resolve()
-    for (let n = 0; n < 4; n++) p = p.then(() => vm.$nextTick())
-    return p
-}
-
 describe('GridItem preserveAspectRatio with size limits', () => {
     let wrapper
 
     afterEach(() => {
         if (wrapper) wrapper.destroy()
+    })
+
+    it('keeps a square item square when resizing against the last row with an item below', () => {
+        wrapper = mountMaxRowsGrid([
+            { i: 'a', x: 0, y: 0, w: 1, h: 1, preserveAspectRatio: true },
+            { i: 'b', x: 0, y: 1, w: 1, h: 1 }
+        ])
+        const item = userItem(wrapper)
+        function resize(type, size) {
+            item.vm.handleResize({ type, target: item.element, clientX: size, clientY: size })
+            return wrapper.vm.$nextTick()
+        }
+
+        return flush(wrapper.vm)
+            .then(() => resize('resizestart', 100))
+            .then(() => resize('resizemove', 400))
+            .then(() => resize('resizeend', 400))
+            .then(() => {
+                const { w, h } = wrapper.vm.layout[0]
+                expect(w).toBeGreaterThan(1)
+                expect(w).toBe(h)
+            })
     })
 
     it('applies the min/max size limits inside the aspect ratio modifier', () => {

@@ -3,6 +3,7 @@
 import { mount } from '@vue/test-utils'
 import GridLayout from '../../src/components/GridLayout.vue'
 import GridItem from '../../src/components/GridItem.vue'
+import { flush, mountMaxRowsGrid, userItem } from './helpers/grid'
 
 // autoSize() measures the item's content to fit the item to it. It is public (called through a ref).
 function mountWithContent(children) {
@@ -19,23 +20,32 @@ function mountWithContent(children) {
     return mount(App)
 }
 
-function userItem(wrapper) {
-    return wrapper.findAllComponents(GridItem).filter(w => w.props('i') === 'a').at(0)
-}
-
-// Plain promises: the Babel setup here has no regenerator runtime for async/await.
-function flush(vm) {
-    let p = Promise.resolve()
-    for (let n = 0; n < 4; n++) p = p.then(() => vm.$nextTick())
-    return p
-}
-
 describe('GridItem autoSize', () => {
     let wrapper
 
     afterEach(() => {
         jest.restoreAllMocks()
         if (wrapper) wrapper.destroy()
+    })
+
+    it('reports the final grid and pixel dimensions when auto-sizing towards maxRows', () => {
+        wrapper = mountMaxRowsGrid([
+            { i: 'a', x: 0, y: 0, w: 1, h: 1 },
+            { i: 'b', x: 0, y: 1, w: 1, h: 1 }
+        ])
+        const item = userItem(wrapper)
+        return flush(wrapper.vm)
+            .then(() => {
+                jest.spyOn(item.vm.$slots.default[0].elm, 'getBoundingClientRect')
+                    .mockReturnValue({ width: 100, height: 400 })
+                item.vm.autoSize()
+                return wrapper.vm.$nextTick()
+            })
+            .then(() => {
+                const { h, w } = wrapper.vm.layout[0]
+                expect(h).toBeGreaterThan(1)
+                expect(item.emitted('resized')).toEqual([['a', h, w, h * 100, w * 100]])
+            })
     })
 
     it('does nothing when the item has no content', () => {
