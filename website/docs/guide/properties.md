@@ -50,6 +50,8 @@ Says what is a height of a single row in pixels.
 
 Says what is a maximal number of rows in the grid.
 
+An item cannot be dragged or resized to where it would push other items past the last row.
+
 ### margin
     
 * type: `Array`

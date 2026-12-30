@@ -3,13 +3,13 @@ import GridLayout from '../../../src/components/GridLayout.vue'
 import GridItem from '../../../src/components/GridItem.vue'
 
 // GridLayout measures its width on a later tick. Give jsdom 100px square cells.
-export function mountMaxRowsGrid(layout) {
+export function mountMaxRowsGrid(layout, options = {}) {
     const wrapper = mount({
         data() {
             return { layout }
         },
         render(h) {
-            const props = { layout: this.layout, colNum: 8, rowHeight: 100, margin: [0, 0], maxRows: 4 }
+            const props = { layout: this.layout, colNum: 8, rowHeight: 100, margin: [0, 0], maxRows: 4, ...options }
             return h(GridLayout, { props }, this.layout.map(item =>
                 h(GridItem, { key: item.i, props: { ...item } }, [h('div')])
             ))

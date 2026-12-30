@@ -614,16 +614,35 @@
                     pos.w = 1;
                 }
 
+                // calcWH caps height at the last row before the layout checks for collisions.
+                if (this.preserveAspectRatio && event.type === "resizemove" && pos.h === this.maxRows - this.innerY) {
+                    pos.w = Math.min(pos.w, this.widthForHeight(pos.h));
+                }
+
                 this.lastW = x;
                 this.lastH = y;
 
                 if (this.innerW !== pos.w || this.innerH !== pos.h) {
                     this.$emit("resize", this.i, pos.h, pos.w, newSize.height, newSize.width);
                 }
-                if (event.type === "resizeend" && (this.previousW !== this.innerW || this.previousH !== this.innerH)) {
-                    this.$emit("resized", this.i, pos.h, pos.w, newSize.height, newSize.width);
-                }
-                this.eventBus.$emit("resizeEvent", event.type, this.i, this.innerX, this.innerY, pos.h, pos.w);
+                this.emitResizeEvent(event.type, pos, newSize);
+            },
+            widthForHeight(h) {
+                const start = this.calcPosition(0, 0, this.previousW, this.previousH);
+                const { height } = this.calcPosition(0, 0, 1, h);
+                const width = height * start.width / start.height;
+                return Math.max(1, this.minW, this.calcWH(height, width).w);
+            },
+            emitResizeEvent(type, pos, newSize) {
+                const onAccepted = ({ h, w }) => {
+                    if (this.previousW === w && this.previousH === h) return;
+                    const accepted = this.calcPosition(0, 0, w, h);
+                    const capped = h === this.maxRows - this.innerY && newSize.height > accepted.height;
+                    const pixels = capped || w !== pos.w || h !== pos.h ? accepted : newSize;
+                    this.$emit("resized", this.i, h, w, pixels.height, pixels.width);
+                };
+                this.eventBus.$emit("resizeEvent", type, this.i, this.innerX, this.innerY, pos.h, pos.w,
+                    onAccepted, this.preserveAspectRatio ? this.widthForHeight : null);
             },
             handleDrag(event) {
                 if (this.static) return;
@@ -726,10 +745,11 @@
                 if (this.innerX !== pos.x || this.innerY !== pos.y) {
                     this.$emit("move", this.i, pos.x, pos.y);
                 }
-                if (event.type === "dragend" && (this.previousX !== this.innerX || this.previousY !== this.innerY)) {
-                    this.$emit("moved", this.i, pos.x, pos.y);
-                }
-                this.eventBus.$emit("dragEvent", event.type, this.i, pos.x, pos.y, this.innerH, this.innerW);
+                this.eventBus.$emit("dragEvent", event.type, this.i, pos.x, pos.y, this.innerH, this.innerW, ({ x, y }) => {
+                    if (this.previousX !== x || this.previousY !== y) {
+                        this.$emit("moved", this.i, x, y);
+                    }
+                });
             },
             calcPosition: function (x, y, w, h) {
                 const colWidth = this.calcColWidth();
@@ -974,8 +994,7 @@
                     this.$emit("resize", this.i, pos.h, pos.w, newSize.height, newSize.width);
                 }
                 if (this.previousW !== pos.w || this.previousH !== pos.h) {
-                    this.$emit("resized", this.i, pos.h, pos.w, newSize.height, newSize.width);
-                    this.eventBus.$emit("resizeEvent", "resizeend", this.i, this.innerX, this.innerY, pos.h, pos.w);
+                    this.emitResizeEvent("resizeend", pos, newSize);
                 }
             }
         },
